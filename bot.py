@@ -431,6 +431,17 @@ def message_view(msg: dict, names: dict, response_format: str = 'detailed', full
     thread = msg.get('thread')
     if thread:
         out['thread'] = {'id': thread['id'], 'name': thread.get('name'), 'message_count': thread.get('message_count')}
+    if not concise:
+        # 機械で判定する側 (チャンネル監視スクリプトなど) のための構造化データ。本文中の @名前 の文字列で判定させない
+        mention_ids = [u['id'] for u in msg.get('mentions') or [] if u.get('id')]
+        if mention_ids:
+            out['mentions'] = mention_ids
+        if msg.get('mention_roles'):
+            out['mention_roles'] = list(msg['mention_roles'])
+        if msg.get('mention_everyone'):
+            out['mention_everyone'] = True
+        if msg.get('webhook_id'):
+            out['webhook_id'] = msg['webhook_id']
     if msg.get('edited_timestamp') and not concise:
         out['edited'] = fmt_time(msg['edited_timestamp'])
     if msg.get('pinned') and not concise:

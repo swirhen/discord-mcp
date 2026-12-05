@@ -133,6 +133,7 @@ async def run_tests():  # noqa: C901
             check('read: custom emoji', msgs[0]['text'] == 'おはよう :party:', msgs[0])
             m2 = msgs[1]
             check('read: mentions rendered', m2['text'] == '@helper-a @管理人 #テキスト 見て 2025-11-15T09:00:00+09:00', m2.get('text'))
+            check('read: structured mentions', m2.get('mentions') == ['900000000000000001'] and 'webhook_id' not in m2, m2)
             check('read: nick as author', m2['author']['name'] == 'たろう', m2['author'])
             check('read: reactions', m2['reactions'] == [{'emoji': '👍', 'count': 2}, {'emoji': ':party:', 'count': 1, 'me': True}], m2)
             check('read: thread + attachments + url', m2['thread']['id'] == fd.C_THREAD and len(m2['attachments']) == 2
@@ -339,6 +340,7 @@ async def webhook_tests():
             r = await call(session, 'discord_read_channel', account='main', channel_id=fd.C_GENERAL, limit=5)
             mine = next(m for m in r['messages'] if m['id'] == hook_msg)
             check('webhook: message shows AI name', mine['author']['name'] == 'Claude', mine)
+            check('webhook: webhook_id in read', bool(mine.get('webhook_id')), mine)
             r = await call(session, 'discord_edit_message', account='main', channel_id=fd.C_GENERAL, message_id=hook_msg, content='直した')
             c = last_call('PATCH', '/webhooks/')
             check('webhook: edit own via webhook', r.get('ok') and c and hook_msg in c[1], r)
