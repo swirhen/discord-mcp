@@ -399,7 +399,13 @@ def message_view(msg: dict, names: dict, response_format: str = 'detailed', full
         out['content_missing'] = True
     ref = msg.get('referenced_message')
     if ref:
+        ref_author = ref.get('author') or {}
         reply = {'id': ref['id'], 'author': user_name(ref.get('author'), ref.get('member'))}
+        if not concise:
+            # 機械で判定する側のため、リプライ先の発言者の ID とボットかどうかも出す
+            reply['author_id'] = ref_author.get('id')
+            if ref_author.get('bot'):
+                reply['author_bot'] = True
         ref_text = render_text(ref.get('content', ''), ref, names)
         if ref_text:
             reply['text'] = ref_text[:120] + ('…' if len(ref_text) > 120 else '')

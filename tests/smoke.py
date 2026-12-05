@@ -133,6 +133,12 @@ async def run_tests():  # noqa: C901
             check('read: custom emoji', msgs[0]['text'] == 'おはよう :party:', msgs[0])
             m2 = msgs[1]
             check('read: mentions rendered', m2['text'] == '@helper-a @管理人 #テキスト 見て 2025-11-15T09:00:00+09:00', m2.get('text'))
+            ref_msg = {'id': '2', 'channel_id': fd.C_GENERAL, 'type': 19, 'content': 'はい', 'author': fd.USERS['800000000000000001'],
+                       'referenced_message': {'id': '1', 'content': '元', 'author': fd.BOTS[fd.TOKEN_A]}}
+            rv = bot.message_view(ref_msg, {'guild_id': G1})
+            check('read: reply_to author id and bot', rv['reply_to']['author_id'] == '900000000000000001'
+                  and rv['reply_to']['author_bot'] is True, rv)
+            check('read: reply_to concise has no id', 'author_id' not in bot.message_view(ref_msg, {'guild_id': G1}, 'concise')['reply_to'])
             check('read: structured mentions', m2.get('mentions') == ['900000000000000001'] and 'webhook_id' not in m2, m2)
             check('read: nick as author', m2['author']['name'] == 'たろう', m2['author'])
             check('read: reactions', m2['reactions'] == [{'emoji': '👍', 'count': 2}, {'emoji': ':party:', 'count': 1, 'me': True}], m2)
