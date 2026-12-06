@@ -149,7 +149,7 @@ ul.perms { columns: 2; margin: 6px 0; padding-left: 20px; }
       <small>どれも選ばなければ、すべてのボットを使えます。</small></div>
     <label class="check"><input type="checkbox" name="read_only"><span>読み取り専用にする<br><small class="muted">送信・リアクション・スレッドの作成・ファイルの送信などをすべて断ります。</small></span></label>
     <div class="msg error" id="client-msg"></div>
-    <div class="dialog-actions"><button value="cancel" formnovalidate>やめる</button><button class="primary" id="client-save" value="default">保存</button></div>
+    <div class="dialog-actions"><button type="button" data-close>やめる</button><button class="primary" id="client-save" type="submit">保存</button></div>
   </form>
 </dialog>
 
@@ -167,7 +167,7 @@ ul.perms { columns: 2; margin: 6px 0; padding-left: 20px; }
       <small>どれも選ばなければ、ボットが入っているサーバー全部を扱います。サーバーの一覧は「接続テスト」で読み込みます。</small></div>
     <div class="msg" id="account-msg"></div>
     <div class="dialog-actions"><button type="button" id="account-test">接続テスト</button><span class="grow"></span>
-      <button value="cancel" formnovalidate>やめる</button><button class="primary" id="account-save" value="default">保存</button></div>
+      <button type="button" data-close>やめる</button><button class="primary" id="account-save" type="submit">保存</button></div>
   </form>
 </dialog>
 
@@ -188,6 +188,9 @@ function el(tag, attrs = {}, ...children) {
   for (const c of children.flat()) if (c != null && c !== false) node.append(c instanceof Node ? c : String(c));
   return node;
 }
+
+// 「やめる」は送信ボタンにしない。入力欄で Enter を押すと最初の送信ボタンが押されたことになり、入力が消えるため
+document.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => b.closest('dialog').close()));
 
 function toast(text) {
   const t = $('#toast'); t.textContent = text; t.classList.add('show');
